@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Adóptame! - León Pixel Art</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            background: rgba(20, 30, 40, 0.95);
+            border: 4px solid #4a3728;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 800px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7);
+            position: relative;
+            overflow: hidden;
+            z-index: 10;
+        }
+        
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #ff6b00, #ffd700, #ff6b00);
+            border-radius: 17px;
+            z-index: -1;
+            animation: borderGlow 3s linear infinite;
+        }
+        
+        @keyframes borderGlow {
+            0% { opacity: 0.7; }
+            50% { opacity: 1; }
+            100% { opacity: 0.7; }
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .title {
+            color: #ffd700;
+            font-size: 2.8em;
+            text-shadow: 0 0 10px #ff6b00, 0 0 20px #ff6b00;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+        
+        .subtitle {
+            color: #aaa;
+            font-size: 1.2em;
+            margin-bottom: 5px;
+        }
+        
+        .content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+        }
+        
+        @media (min-width: 768px) {
+            .content {
+                flex-direction: row;
+                align-items: flex-start;
+            }
+        }
+        
+        .sprite-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .sprite-container {
+            background: #111;
+            border: 3px solid #333;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.8);
+        }
+        
+        .canvas-wrapper {
+            position: relative;
+            cursor: pointer;
+        }
+        
+        #spriteCanvas {
+            display: block;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            border: 2px solid #444;
+            background: #000;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .name-tag {
+            background: #8b4513;
+            color: #ffd700;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.3em;
+            border: 2px solid #d2691e;
+            text-align: center;
+            margin-top: 15px;
+            text-shadow: 1px 1px 2px #000;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+        }
+        
+        .dialog-section {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .speech-bubble {
+            background: white;
+            border: 3px solid #4a90e2;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            position: relative;
+            box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            left: -20px;
+            top: 50%;
+            transform: translateY(-50%);
+            border-width: 15px;
+            border-style: solid;
+            border-color: transparent #4a90e2 transparent transparent;
+        }
+        
+        @media (min-width: 768px) {
+            .speech-bubble::after {
+                left: -20px;
+                top: 30%;
+                border-color: transparent #4a90e2 transparent transparent;
+            }
+        }
+        
+        .bubble-title {
+            color: #2c3e50;
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .bubble-text {
+            color: #333;
+            font-size: 1.1em;
+            line-height: 1.5;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .bubble-meta {
+            color: #666;
+            font-size: 0.9em;
+            text-align: center;
+            border-top: 1px dashed #ccc;
+            padding-top: 10px;
+        }
+        
+        .interaction-section {
+            background: rgba(40, 60, 80, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid #5d8aa8;
+        }
+        
+        .section-title {
+            color: #ffd700;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        
+        .name-input-section {
+            margin-bottom: 25px;
+        }
+        
+        .input-label {
+            display: block;
+            color: #aaddff;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        
+        .name-input {
+            width: 100%;
+            padding: 12px;
+            background: #1a2b3c;
+            border: 2px solid #5d8aa8;
+            border-radius: 8px;
+            color: white;
+            font-size: 1.1em;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s;
+        }
+        
+        .name-input:focus {
+            border-color: #ffd700;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 15px 10px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-adopt {
+            background: linear-gradient(to bottom, #4CAF50, #2E7D32);
+            color: white;
+        }
+        
+        .btn-adopt:hover {
+            background: linear-gradient(to bottom, #66BB6A, #388E3C);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+        }
+        
+        .btn-share {
+            background: linear-gradient(to bottom, #2196F3, #0D47A1);
+            color: white;
+        }
+        
+        .btn-share:hover {
+            background: linear-gradient(to bottom, #42A5F5, #1565C0);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.4);
+        }
+        
+        .btn-feed {
+            background: linear-gradient(to bottom, #FF9800, #EF6C00);
+            color: white;
+        }
+        
+        .btn-feed:hover {
+            background: linear-gradient(to bottom, #FFB74D, #F57C00);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 152, 0, 0.4);
+        }
+        
+        .btn-play {
+            background: linear-gradient(to bottom, #9C27B0, #6A1B9A);
+            color: white;
+        }
+        
+        .btn-play:hover {
+            background: linear-gradient(to bottom, #BA68C8, #8E24AA);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(156, 39, 176, 0.4);
+        }
+        
+        .footer {
+            margin-top: 25px;
+            text-align: center;
+            color: #aaa;
+            font-size: 0.9em;
+            border-top: 1px solid #444;
+            padding-top: 15px;
+        }
+        
+        .pixel-font {
+            font-family: 'Courier New', Courier, monospace;
+            letter-spacing: 0.5px;
+        }
+        
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 215, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); }
+        }
+        
+        .roar-text {
+            position: fixed;
+            color: #FF6B00;
+            font-weight: bold;
+            font-size: 32px;
+            pointer-events: none;
+            z-index: 1000;
+            text-shadow: 0 0 10px #FFD700, 0 0 20px #FF6B00;
+            animation: roarAnimation 1.5s forwards;
+        }
+        
+        @keyframes roarAnimation {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5);
+            }
+            20% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.2);
+            }
+            80% {
+                opacity: 1;
+                transform: translate(-50%, -150%) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -200%) scale(0.8);
+            }
+        }
+        
+        .roar-effect {
+            position: fixed;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,107,0,0.8) 0%, rgba(255,215,0,0.4) 50%, transparent 70%);
+            pointer-events: none;
+            z-index: 999;
+            animation: waveAnimation 1s forwards;
+        }
+        
+        @keyframes waveAnimation {
+            0% {
+                opacity: 0.8;
+                transform: scale(0.5);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(3);
+            }
+        }
+        
+        .canvas-wrapper:hover #spriteCanvas {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+        
+        .canvas-wrapper:active #spriteCanvas {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title pixel-font">🦁 ¡Adóptame!</h1>
+            <p class="subtitle pixel-font">Un León Pixel Art en JavaScript - Feroz, orgulloso y nacido para reinar</p>
+        </div>
+        
+        <div class="content">
+            <div class="sprite-section">
+                <div class="sprite-container">
+                    <div class="canvas-wrapper">
+                        <canvas id="spriteCanvas" width="320" height="320"></canvas>
+                    </div>
+                </div>
+                <div class="name-tag pulse" id="nameDisplay">SIN NOMBRE</div>
+            </div>
+            
+            <div class="dialog-section">
+                <div class="speech-bubble floating">
+                    <h3 class="bubble-title">¿Quieres ponerme un nombre?</h3>
+                    <p class="bubble-text pixel-font">¡Soy un león pixelado buscando un nuevo hogar! ¿Serás mi amigo?</p>
+                    <p class="bubble-text pixel-font">Me encanta rugir al atardecer y vivir aventuras pixeladas.</p>
+                    <div class="bubble-meta pixel-font">
+                        Makasiar Adam 🐳 · Seguir<br>
+                        Un DJ RITMO DIVINO, SlowlyDying, Yo...
+                    </div>
+                </div>
+                
+                <div class="interaction-section">
+                    <h3 class="section-title pixel-font">Pixel Art en JavaScript 🖼️</h3>
+                    
+                    <div class="name-input-section">
+                        <label class="input-label pixel-font">Dame un nombre:</label>
+                        <input type="text" class="name-input pixel-font" id="nameInput" placeholder="Escribe un nombre para tu león..." maxlength="20" value="SIN NOMBRE">
+                    </div>
+                    
+                    <div class="buttons">
+                        <button class="btn btn-adopt" id="adoptBtn">
+                            <span>🐾</span> ADOPTAR
+                        </button>
+                        <button class="btn btn-share" id="shareBtn">
+                            <span>📤</span> COMPARTIR
+                        </button>
+                        <button class="btn btn-feed" id="feedBtn">
+                            <span>🥩</span> ALIMENTAR
+                        </button>
+                        <button class="btn btn-play" id="playBtn">
+                            <span>🎮</span> JUGAR
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer pixel-font">
+            Versión "20px monospace" | Pixel Art creado con arrays de JavaScript y HTML Canvas
+            <br><small>¡Haz clic en el león para hacerlo rugir! 🦁</small>
+        </div>
+    </div>
+
+    <script>
+        // Tamaño del píxel para el sprite
+        const PIXEL = 20;
+        
+        // Definición del sprite - León pixelado (cuadrícula 16x16)
+        const Sprite = [
+            [0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0],
+            [0,0,0,1,1,2,2,2,2,2,2,1,1,0,0,0],
+            [0,0,1,2,2,3,3,3,3,3,3,2,2,1,0,0],
+            [0,1,2,3,3,4,4,4,4,4,4,3,3,2,1,0],
+            [0,1,2,3,4,5,4,4,4,4,5,4,3,2,1,0],
+            [1,2,3,4,4,4,4,4,4,4,4,4,4,3,2,1],
+            [1,2,3,4,4,4,4,4,4,4,4,4,4,3,2,1],
+            [1,2,3,4,7,7,4,4,4,4,7,7,4,3,2,1],
+            [1,2,3,4,4,4,4,4,4,4,4,4,4,3,2,1],
+            [1,2,3,4,4,5,5,4,4,5,5,4,4,3,2,1],
+            [0,1,2,3,4,4,4,4,4,4,4,4,3,2,1,0],
+            [0,1,2,3,3,4,4,4,4,4,4,3,3,2,1,0],
+            [0,0,1,2,2,3,3,3,3,3,3,2,2,1,0,0],
+            [0,0,1,2,2,2,2,2,2,2,2,2,2,1,0,0],
+            [0,0,0,1,1,1,1,1,1,1,1,1,1,0,0,0],
+            [0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0]
+        ];
+        
+        // Paleta de colores
+        const palette = {
+            0: 'transparent',  // Transparente
+            1: '#8B4513',      // Marrón oscuro (contorno)
+            2: '#D2691E',      // Marrón
+            3: '#FFA500',      // Naranja (melena)
+            4: '#FFD700',      // Amarillo (melena clara)
+            5: '#FFFFFF',      // Blanco (destalles ojos)
+            6: '#DAA520',      // Dorado
+            7: '#A0522D'       // Sienna (sombras)
+        };
+        
+        // Configuración del canvas
+        const canvas = document.getElementById('spriteCanvas');
+        const ctx = canvas.getContext("2d");
+        ctx.imageSmoothingEnabled = false;
+        
+        // Calcular dimensiones del sprite
+        const spriteWidth = Sprite[0].length * PIXEL;
+        const spriteHeight = Sprite.length * PIXEL;
+        
+        // Centrar el sprite en el canvas
+        const offsetX = (canvas.width - spriteWidth) / 2;
+        const offsetY = (canvas.height - spriteHeight) / 2;
+        
+        // Dibujar el sprite de pixel art
+        function drawSprite() {
+            // Limpiar canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Dibujar cada píxel
+            for (let row = 0; row < Sprite.length; row++) {
+                for (let col = 0; col < Sprite[row].length; col++) {
+                    const colorIndex = Sprite[row][col];
+                    if (colorIndex !== 0) { // Saltar píxeles transparentes
+                        ctx.fillStyle = palette[colorIndex];
+                        ctx.fillRect(
+                            offsetX + col * PIXEL,
+                            offsetY + row * PIXEL,
+                            PIXEL,
+                            PIXEL
+                        );
+                        
+                        // Añadir bordes de píxeles para definición
+                        ctx.strokeStyle = 'rgba(0, 0, 0, 0.2)';
+                        ctx.lineWidth = 1;
+                        ctx.strokeRect(
+                            offsetX + col * PIXEL,
+                            offsetY + row * PIXEL,
+                            PIXEL,
+                            PIXEL
+                        );
+                    }
+                }
+            }
+            
+            // Añadir efecto de brillo sutil
+            ctx.shadowColor = '#FFD700';
+            ctx.shadowBlur = 15;
+            ctx.strokeStyle = 'rgba(255, 215, 0, 0.3)';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(offsetX, offsetY, spriteWidth, spriteHeight);
+            ctx.shadowBlur = 0;
+        }
+        
+        // Elementos interactivos
+        const nameInput = document.getElementById('nameInput');
+        const nameDisplay = document.getElementById('nameDisplay');
+        const adoptBtn = document.getElementById('adoptBtn');
+        const shareBtn = document.getElementById('shareBtn');
+        const feedBtn = document.getElementById('feedBtn');
+        const playBtn = document.getElementById('playBtn');
+        const canvasWrapper = document.querySelector('.canvas-wrapper');
+        
+        // Función para actualizar el nombre
+        function updateName() {
+            const newName = nameInput.value.trim() || 'SIN NOMBRE';
+            nameDisplay.textContent = newName;
+            
+            // Añadir animación
+            nameDisplay.classList.remove('pulse');
+            void nameDisplay.offsetWidth; // Forzar reflow
+            nameDisplay.classList.add('pulse');
+            
+            // Actualizar título con el nombre
+            document.title = `${newName} - ¡Adóptame! León Pixel`;
+        }
+        
+        // Función para crear efecto de rugido
+        function createRoarEffect(event) {
+            const roarText = document.createElement('div');
+            roarText.className = 'roar-text';
+            roarText.textContent = '¡GRRR!';
+            
+            // Posicionar en el centro del canvas
+            const canvasRect = canvas.getBoundingClientRect();
+            const centerX = canvasRect.left + canvasRect.width / 2;
+            const centerY = canvasRect.top + canvasRect.height / 2;
+            
+            roarText.style.left = centerX + 'px';
+            roarText.style.top = centerY + 'px';
+            
+            document.body.appendChild(roarText);
+            
+            // Crear efecto de onda
+            const waveEffect = document.createElement('div');
+            waveEffect.className = 'roar-effect';
+            waveEffect.style.left = centerX - 50 + 'px';
+            waveEffect.style.top = centerY - 50 + 'px';
+            document.body.appendChild(waveEffect);
+            
+            // Remover elementos después de la animación
+            setTimeout(() => {
+                if (roarText.parentNode) {
+                    roarText.remove();
+                }
+                if (waveEffect.parentNode) {
+                    waveEffect.remove();
+                }
+            }, 1500);
+            
+            // Animación del canvas
+            canvas.style.transform = 'scale(0.9)';
+            setTimeout(() => {
+                canvas.style.transform = 'scale(1)';
+            }, 200);
+            
+            // Cambiar colores temporalmente para efecto de rugido
+            const originalColors = { ...palette };
+            palette[3] = '#FF6B00'; // Naranja más intenso
+            palette[4] = '#FF4500'; // Rojo anaranjado
+            
+            drawSprite();
+            
+            setTimeout(() => {
+                palette[3] = originalColors[3];
+                palette[4] = originalColors[4];
+                drawSprite();
+            }, 300);
+            
+            // Sonido de rugido (simulado con audio si está disponible)
+            playRoarSound();
+        }
+        
+        // Función para reproducir sonido de rugido
+        function playRoarSound() {
+            // Intentar usar Web Audio API para generar un sonido de rugido
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(80, audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(40, audioContext.currentTime + 1);
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 1.5);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 1.5);
+            } catch (e) {
+                console.log("Audio no disponible, pero el efecto visual funciona");
+            }
+        }
+        
+        // Manejadores de clic en botones
+        adoptBtn.addEventListener('click', function() {
+            alert(`🎉 ¡Has adoptado a ${nameDisplay.textContent}! Tu león pixelado ahora es parte de tu familia.`);
+            this.textContent = "✅ ADOPTADO";
+            this.disabled = true;
+            this.style.opacity = "0.7";
+            
+            // Hacer que el león haga una animación feliz
+            canvas.classList.add('floating');
+            setTimeout(() => canvas.classList.remove('floating'), 1000);
+        });
+        
+        shareBtn.addEventListener('click', function() {
+            const lionName = nameDisplay.textContent;
+            const shareText = `¡Mira a ${lionName}, mi nuevo león pixelado! Adopta el tuyo en esta galería de pixel art. 🦁 #PixelArt #JavaScript`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: `${lionName} - León Pixel`,
+                    text: shareText,
+                    url: window.location.href
+                });
+            } else {
+                alert(`Comparte esto: ${shareText}\n\nO copia el enlace: ${window.location.href}`);
+            }
+        });
+        
+        feedBtn.addEventListener('click', function() {
+            const messages = [
+                "¡Ñam ñam! ¡Gracias por el filete pixelado! 🥩",
+                "¡Grrr! ¡Eso estaba delicioso!",
+                "¡Yum! ¡La comida pixelada es la mejor!",
+                "*sonidos de masticación* ¡Más por favor!"
+            ];
+            const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+            
+            // Actualizar burbuja de diálogo temporalmente
+            const bubbleText = document.querySelector('.bubble-text');
+            const originalText = bubbleText.textContent;
+            bubbleText.textContent = randomMessage;
+            bubbleText.style.color = "#FF6B00";
+            bubbleText.style.fontWeight = "bold";
+            
+            // Animar el león
+            canvas.style.transform = "scale(1.1)";
+            setTimeout(() => {
+                canvas.style.transform = "scale(1)";
+                bubbleText.textContent = originalText;
+                bubbleText.style.color = "";
+                bubbleText.style.fontWeight = "";
+            }, 1500);
+        });
+        
+        playBtn.addEventListener('click', function() {
+            // Hacer que el león "juegue" con animación
+            const originalSprite = JSON.parse(JSON.stringify(Sprite));
+            
+            // Crear una animación simple modificando el sprite
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    // Alternar algunos colores de píxeles para efecto de animación
+                    for (let row = 5; row < 11; row++) {
+                        for (let col = 5; col < 11; col++) {
+                            if (Sprite[row][col] === 4) {
+                                Sprite[row][col] = 6;
+                            } else if (Sprite[row][col] === 6) {
+                                Sprite[row][col] = 4;
+                            }
+                        }
+                    }
+                    drawSprite();
+                }, i * 200);
+            }
+            
+            // Restablecer al sprite original
+            setTimeout(() => {
+                for (let row = 0; row < Sprite.length; row++) {
+                    Sprite[row] = [...originalSprite[row]];
+                }
+                drawSprite();
+            }, 1200);
+            
+            alert(`¡Jugando con ${nameDisplay.textContent}! *sonidos de rugido*`);
+        });
+        
+        // Evento de clic en el canvas (para el rugido)
+        canvas.addEventListener('click', function(event) {
+            createRoarEffect(event);
+        });
+        
+        // También permitir clic en el wrapper del canvas
+        canvasWrapper.addEventListener('click', function(event) {
+            if (event.target !== canvas) {
+                createRoarEffect(event);
+            }
+        });
+        
+        // Inicializar
+        nameInput.addEventListener('input', updateName);
+        nameInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') updateName();
+        });
+        
+        // Dibujar inicial
+        drawSprite();
+        updateName();
+        
+        // Añadir efecto hover interactivo al león
+        canvas.addEventListener('mouseenter', function() {
+            this.style.cursor = 'pointer';
+        });
+        
+        // Añadir instrucción en la consola
+        console.log("🎮 ¡Haz clic en el león para hacerlo rugir! 🦁");
+    </script>
+</body>
+</html>
